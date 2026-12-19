@@ -1,25 +1,129 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Loan Approval XAI Demo</title>
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Loan XAI // Peeps Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Permanent+Marker&family=Patrick+Hand&display=swap" rel="stylesheet"/>
 <style>
-body{font-family:system-ui,sans-serif;max-width:860px;margin:2rem auto;padding:0 1rem;line-height:1.55;color:#1f2933}
-h1{margin-bottom:.2rem} .sub{color:#52606d;margin-top:0}
-table{border-collapse:collapse;margin:.5rem 0 1rem} td,th{border:1px solid #cbd2d9;padding:.35rem .8rem;text-align:left}
-th{background:#f0f4f8} img{max-width:100%;border:1px solid #e4e7eb;border-radius:6px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:1rem}
-.card{background:#f8fafc;border:1px solid #e4e7eb;border-radius:8px;padding:1rem}
-.big{font-size:1.8rem;font-weight:700}
-</style></head><body>
-<h1>Loan Approval XAI Demo</h1>
-<p class="sub">Interpretability (Logistic Regression) vs Explainability (Random Forest + SHAP). Synthetic data, 1500 applicants, CITY_EFFECT = 0.0.</p>
-<div class="grid">
-<div class="card"><div>Logistic Regression accuracy</div><div class="big">0.859</div></div>
-<div class="card"><div>Random Forest accuracy</div><div class="big">0.848</div></div></div>
-<h2>1. Glass-box: Logistic Regression weights</h2><table><tr><th>Feature</th><th>Weight (scaled)</th></tr><tr><td>income_lakhs</td><td>+1.093</td></tr><tr><td>credit_score</td><td>+3.049</td></tr><tr><td>debt_ratio</td><td>-1.349</td></tr><tr><td>late_payments</td><td>-1.092</td></tr><tr><td>city_code</td><td>+0.217</td></tr></table>
-<h2>2. Black-box + SHAP: global importance</h2><table><tr><th>Feature</th><th>Mean |SHAP|</th></tr><tr><td>credit_score</td><td>0.262</td></tr><tr><td>debt_ratio</td><td>0.104</td></tr><tr><td>income_lakhs</td><td>0.072</td></tr><tr><td>late_payments</td><td>0.058</td></tr><tr><td>city_code</td><td>0.017</td></tr></table>
-<img src="shap_summary.png" alt="SHAP summary plot">
-<h2>3. One applicant (#0): predicted approval probability 0.96</h2>
-<div class="grid"><div><table><tr><th>Feature</th><th>Value</th></tr><tr><td>income_lakhs</td><td>5.32</td></tr><tr><td>credit_score</td><td>775.77</td></tr><tr><td>debt_ratio</td><td>0.59</td></tr><tr><td>late_payments</td><td>0.00</td></tr><tr><td>city_code</td><td>6.00</td></tr></table></div><div><table><tr><th>Feature</th><th>SHAP value</th></tr><tr><td>income_lakhs</td><td>-0.014</td></tr><tr><td>credit_score</td><td>+0.594</td></tr><tr><td>debt_ratio</td><td>-0.057</td></tr><tr><td>late_payments</td><td>+0.065</td></tr><tr><td>city_code</td><td>+0.011</td></tr></table></div></div>
-<p>Base value 0.367 + sum of SHAP values +0.598 = 0.965</p>
-<img src="shap_waterfall.png" alt="SHAP waterfall plot">
-</body></html>
+:root{--ink:#16130f;--paper:#fbf6e6;--yel:#ffd93d;--grn:#5fcf80;--red:#ff6b6b;--blu:#7cc4ff}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Patrick Hand','Comic Sans MS',cursive;color:var(--ink);font-size:17px;
+ background:var(--paper) radial-gradient(#d9cfae 1px,transparent 1px) 0 0/18px 18px}
+.mk{font-family:'Permanent Marker','Comic Sans MS',cursive}
+.box{background:#fff;border:3px solid var(--ink);border-radius:14px 6px 16px 6px;box-shadow:5px 5px 0 var(--ink);padding:14px}
+.wrap{max-width:1080px;margin:0 auto;padding:16px}
+header{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center}
+h1{margin:0;font-size:34px;line-height:1}.sub{font-size:13px;letter-spacing:.5px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.tab{font:inherit;background:#fff;border:3px solid var(--ink);border-radius:10px;padding:6px 12px;cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
+.tab.on{background:var(--yel)}
+.pill{background:#fff;border:2px solid var(--ink);border-radius:8px;padding:4px 10px;font-size:14px;box-shadow:2px 2px 0 var(--ink)}
+.sec{font-size:19px;margin:18px 0 8px}
+.grid{display:grid;gap:14px}.g3{grid-template-columns:repeat(3,1fr)}.g5{grid-template-columns:repeat(5,1fr)}
+.who{cursor:pointer;display:flex;gap:10px;align-items:center;font:inherit;text-align:left;width:100%}
+.who.on{background:var(--yel)}
+.hero{display:grid;grid-template-columns:1fr 1.2fr;gap:14px;align-items:center}
+.bubble{position:relative;padding:18px;border:3px solid var(--ink);border-radius:20px;background:#fff;box-shadow:5px 5px 0 var(--ink)}
+.bubble b{font-size:34px;display:block;line-height:1.05}
+.stamp{position:absolute;right:14px;top:-16px;transform:rotate(-8deg);border:3px solid var(--ink);padding:2px 10px;font-size:18px;border-radius:6px}
+.mini{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.card .v{font-size:34px;line-height:1;display:flex;justify-content:space-between;align-items:center;gap:4px}
+.card .btns button{font:inherit;width:26px;height:26px;border:2px solid var(--ink);border-radius:6px;background:#fff;cursor:pointer;font-size:18px;line-height:1}
+.chip{display:inline-block;border:2px solid var(--ink);border-radius:6px;padding:1px 8px;font-size:14px;margin-top:6px}
+.up{background:#c8f3d4}.dn{background:#ffd0d0}
+input[type=range]{width:100%;accent-color:#16130f}
+.rng{font-size:12px;color:#5b5444}
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.node{border:3px solid var(--ink);border-radius:10px;padding:6px 10px;text-align:center;min-width:92px;box-shadow:3px 3px 0 var(--ink)}
+.node b{display:block;font-size:20px}.arr{font-size:22px}
+.flag{background:var(--yel);transform:rotate(-2deg)}
+.bar{height:16px;border:2px solid var(--ink);border-radius:8px;background:#fff;overflow:hidden;margin-top:4px}.bar i{display:block;height:100%}
+.hide{display:none}
+@media(max-width:820px){.g5{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:1fr}.hero{grid-template-columns:1fr}}
+</style></head><body><div class="wrap">
+<header>
+ <div><h1 class="mk">LOAN XAI // PEEPS STUDIO</h1><div class="sub">AN EXPLAINABLE AI ADVENTURE · SYNTHETIC DATA, 1,500 APPLICANTS</div></div>
+ <div style="display:flex;gap:8px;flex-wrap:wrap"><span class="pill">LR accuracy: <b id="lracc"></b></span><span class="pill">RF accuracy: <b id="rfacc"></b></span></div>
+</header>
+<nav class="tabs"><button class="tab on" data-t="t1">[01] Applicant Profiles</button><button class="tab" data-t="t2">[02] Model Brain</button><button class="tab" data-t="t3">[03] City Noise Trap</button></nav>
+
+<section id="t1">
+ <div class="sec mk">Applicant selector</div><div id="who" class="grid g3"></div>
+ <div class="hero" style="margin-top:16px">
+  <div class="box" style="display:flex;align-items:center;justify-content:center;gap:12px;min-height:170px">
+   <svg id="gauge" width="120" height="120" viewBox="0 0 120 120"></svg><div id="bigface"></div>
+  </div>
+  <div class="bubble"><span id="stamp" class="stamp mk"></span><b id="headline" class="mk"></b><div id="quip" style="margin:4px 0 0"></div>
+   <div class="mini"><div class="pill">Logistic Regression: <b id="lrp"></b></div><div class="pill">Random Forest: <b id="rfp"></b></div></div>
+   <div id="modenote" class="rng" style="margin-top:6px"></div></div>
+ </div>
+ <div class="sec mk">Feature control deck</div><div id="deck" class="grid g5"></div>
+ <div class="sec mk">Tug-of-war: how the AI voted</div>
+ <div class="box"><div id="flow" class="flow"></div><div class="bar"><i id="fbar"></i></div><div id="flownote" class="rng" style="margin-top:6px"></div></div>
+</section>
+
+<section id="t2" class="hide">
+ <div class="sec mk">Model brain: glass-box vs black-box</div>
+ <div class="box"><p style="margin-top:0">Two very different models, one shared story. Each bar is the feature's share of total importance.</p><div id="brain"></div>
+ <p class="rng">LR = |scaled weight|, read straight off the model. RF = mean |SHAP| over the test set, explained after the fact.</p></div>
+</section>
+
+<section id="t3" class="hide">
+ <div class="sec mk">City noise trap</div>
+ <div class="box"><p style="margin-top:0"><b>city_code</b> was random noise: it had zero effect when the data was generated. Does the model still "see" it?</p>
+  <div class="mini"><div class="pill">RF SHAP share: <b id="cshare"></b></div><div class="pill">LR weight: <b id="ccoef"></b></div></div>
+  <p>For the applicant currently selected, moving city from 0 to 9 changes the LR approval chance by <b id="cshift"></b>.</p>
+  <p class="rng">Models fit small accidental patterns in noise. That is why explanations are a diagnostic tool, not proof. Homework: rebuild with CITY_EFFECT = 0.6 and watch SHAP catch the bias.</p></div>
+</section>
+<p class="rng" style="text-align:center;margin-top:22px">Synthetic data. A learning project, not a real credit model.</p>
+</div>
+<script>
+const D={"F": ["income_lakhs", "credit_score", "debt_ratio", "late_payments", "city_code"], "mean": [7.989015741591808, 696.7274362365367, 0.3932851098557718, 0.7742222222222223, 4.493333333333333], "scale": [2.958994275756196, 64.28784813993887, 0.2017151916237, 0.8572060270667176, 2.913752830209789], "coef": [1.092747008042599, 3.049265593662914, -1.3493548400144846, -1.0921194479820349, 0.21675046658452252], "icpt": -1.3690600256623116, "lr_acc": 0.8586666666666667, "rf_acc": 0.848, "presets": {"Maya": {"x": [5.320608135245412, 775.7686858424482, 0.5879618948192843, 0.0, 6.0], "rf": 0.965, "base": 0.3667244444444447, "shap": [-0.014444906713900403, 0.5939162480531384, -0.05735648122718523, 0.06539230464975923, 0.010768390793734973]}, "Rohan": {"x": [10.0, 665.0, 0.3, 0.0, 4.0], "rf": 0.275, "base": 0.3667244444444447, "shap": [0.08364784145882415, -0.23751443195622302, 0.006156872443109751, 0.06711248492796484, -0.01112721131811885]}, "Kabir": {"x": [4.0, 540.0, 0.7, 3.0, 5.0], "rf": 0.0, "base": 0.3667244444444447, "shap": [-0.054377600935157, -0.18124104049202638, -0.07602540881257437, -0.05186592810256146, -0.003214466102125731]}}, "gshap": [0.07168213188069013, 0.26227949098939274, 0.10369007796528588, 0.0584775752922138, 0.01659585521687159]};const $=id=>document.getElementById(id);
+const sig=z=>1/(1+Math.exp(-z));const ORDER=[1,2,0,3,4];
+const N=["Income","Credit Score","Debt Ratio","Late Payments","City Code"];
+const CFG=[{min:1,max:25,st:.1,b:.5,u:"L",d:1},{min:300,max:850,st:1,b:5,u:"",d:0},{min:.05,max:.95,st:.01,b:.02,u:"",d:2},{min:0,max:8,st:1,b:1,u:"",d:0},{min:0,max:9,st:1,b:1,u:"",d:0}];
+const keys=Object.keys(D.presets);const info={Maya:["Approve","#ffd93d","#7a4b2a"],Rohan:["Borderline","#b7e1ff","#3b2a1d"],Kabir:["Denied","#ffb3b3","#8a5a3a"]};
+let x=[...D.presets.Maya.x],active="Maya";
+$("lracc").textContent=(D.lr_acc*100).toFixed(1)+"%";$("rfacc").textContent=(D.rf_acc*100).toFixed(1)+"%";
+function face(k,s){const [,sw,hair]=info[k]||info.Maya;const mood=s<.15?"M32 68 Q50 56 68 68":s<.65?"M34 64 L66 64":"M32 60 Q50 80 68 60";
+ return `<svg width="${s>=0?'72':'72'}" height="72" viewBox="0 0 100 100"><path d="M18 100 Q50 62 82 100Z" fill="${sw}" stroke="#16130f" stroke-width="4"/><circle cx="50" cy="48" r="28" fill="#ffe0bd" stroke="#16130f" stroke-width="4"/><path d="M22 46 Q24 16 50 18 Q78 16 78 46 Q62 30 22 46Z" fill="${hair}" stroke="#16130f" stroke-width="4"/><circle cx="40" cy="50" r="3.5" fill="#16130f"/><circle cx="60" cy="50" r="3.5" fill="#16130f"/><path d="${mood}" fill="none" stroke="#16130f" stroke-width="4" stroke-linecap="round"/></svg>`}
+$("who").innerHTML=keys.map(k=>{const p=D.presets[k];return `<button class="box who" data-k="${k}">${face(k,p.rf)}<span><b class="mk">${k}</b><br>${Math.round(p.x[1])} Credit (${info[k][0]})</span></button>`}).join("");
+document.querySelectorAll(".who").forEach(b=>b.onclick=()=>{active=b.dataset.k;x=[...D.presets[active].x];render()});
+$("deck").innerHTML=ORDER.map(i=>`<div class="box card"><div class="mk" style="font-size:15px">${N[i]}</div><div class="v"><span id="v${i}"></span><span class="btns"><button data-i="${i}" data-s="-1">−</button><button data-i="${i}" data-s="1">+</button></span></div>
+ <svg id="sp${i}" viewBox="0 0 100 34" width="100%" height="34"></svg><span id="ch${i}" class="chip"></span>
+ <input id="r${i}" type="range" min="${CFG[i].min}" max="${CFG[i].max}" step="${CFG[i].st}"><div class="rng">${CFG[i].min} – ${CFG[i].max}${CFG[i].u}</div></div>`).join("");
+const clamp=(v,c)=>Math.min(c.max,Math.max(c.min,v));
+document.querySelectorAll(".btns button").forEach(b=>b.onclick=()=>{const i=+b.dataset.i;x[i]=clamp(+(x[i]+b.dataset.s*CFG[i].b).toFixed(2),CFG[i]);active=null;render()});
+ORDER.forEach(i=>$("r"+i).oninput=e=>{x[i]=+e.target.value;active=null;render()});
+document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>{document.querySelectorAll(".tab").forEach(a=>a.classList.toggle("on",a==t));["t1","t2","t3"].forEach(id=>$(id).classList.toggle("hide",id!=t.dataset.t))});
+const contrib=(v,i)=>D.coef[i]*(v-D.mean[i])/D.scale[i];
+const lr=v=>{const c=v.map(contrib);return{c,z:D.icpt+c.reduce((a,b)=>a+b,0),p:sig(D.icpt+c.reduce((a,b)=>a+b,0))}};
+const sg=v=>(v>=0?"+":"")+v.toFixed(3);
+function spark(i){const c=CFG[i],pts=[];for(let k=0;k<=20;k++){const v=c.min+(c.max-c.min)*k/20;pts.push(contrib(v,i))}
+ const lo=Math.min(...pts),hi=Math.max(...pts),y=t=>30-26*((t-lo)/((hi-lo)||1)),cx=100*(x[i]-c.min)/(c.max-c.min);
+ $("sp"+i).innerHTML=`<polyline fill="none" stroke="#16130f" stroke-width="2.5" points="${pts.map((t,k)=>`${k*5},${y(t).toFixed(1)}`).join(" ")}"/><circle cx="${cx}" cy="${y(contrib(x[i],i)).toFixed(1)}" r="4.5" fill="#ffd93d" stroke="#16130f" stroke-width="2"/>`}
+function render(){
+ document.querySelectorAll(".who").forEach(b=>b.classList.toggle("on",b.dataset.k==active));
+ const L=lr(x),P=active&&D.presets[active],main=P?P.rf:L.p;
+ const st=main>=.65?["APPROVED!","#5fcf80"]:main>=.15?["ON THE FENCE","#ffd93d"]:["DENIED","#ff6b6b"];
+ $("headline").textContent=(main*100).toFixed(1)+"% "+st[0];$("stamp").textContent=st[0];$("stamp").style.background=st[1];
+ $("quip").textContent=P?`${active} ${main>=.65?"is looking great for a loan!":main>=.15?"could go either way.":"will need a stronger profile."}`:"What-if applicant (edited by you).";
+ $("lrp").textContent=(L.p*100).toFixed(1)+"%";$("rfp").textContent=P?(P.rf*100).toFixed(1)+"%":"n/a";
+ $("modenote").textContent=P?"Explanations below are the real Random Forest + SHAP values.":"You edited the sliders, so the headline and the tug-of-war use Logistic Regression (SHAP needs the trained forest). Click a profile to see SHAP again.";
+ const r=34,C=2*Math.PI*r;$("gauge").innerHTML=`<circle cx="60" cy="60" r="${r}" fill="none" stroke="#eee" stroke-width="14"/><circle cx="60" cy="60" r="${r}" fill="none" stroke="${st[1]}" stroke-width="14" stroke-dasharray="${C*main} ${C}" transform="rotate(-90 60 60)"/><text x="60" y="66" text-anchor="middle" font-family="Permanent Marker" font-size="20">${(main*100).toFixed(1)}%</text>`;
+ $("bigface").innerHTML=face(P?active:"Maya",main).replace('width="72" height="72"','width="110" height="110"');
+ const vals=P?P.shap:L.c;
+ ORDER.forEach(i=>{$("v"+i).textContent=(i==2?x[i].toFixed(2):i==0?x[i].toFixed(2):Math.round(x[i]))+CFG[i].u;$("r"+i).value=x[i];spark(i);
+  const e=$("ch"+i);e.textContent=(P?sg(vals[i])+" SHAP":(vals[i]>=0?"+":"")+vals[i].toFixed(2)+" LR");e.className="chip "+(vals[i]>=0?"up":"dn")});
+ const sorted=ORDER.slice().sort((a,b)=>vals[b]-vals[a]);
+ const baseTxt=P?P.base.toFixed(3):D.icpt.toFixed(2);
+ $("flow").innerHTML=`<div class="node" style="background:#eee">BASE<b>${baseTxt}</b></div>`+sorted.map(i=>`<span class="arr">→</span><div class="node" style="background:${vals[i]>=0?'#c8f3d4':'#ffd0d0'}">${N[i]}<b>${P?sg(vals[i]):(vals[i]>=0?"+":"")+vals[i].toFixed(2)}</b></div>`).join("")+`<span class="arr">→</span><div class="node flag mk">FINAL<b>${P?P.rf.toFixed(3):(L.p*100).toFixed(1)+"%"}</b></div>`;
+ $("fbar").style.width=(main*100)+"%";$("fbar").style.background=st[1];
+ $("flownote").textContent=P?`Base ${P.base.toFixed(3)} + sum of SHAP ${sg(P.shap.reduce((a,b)=>a+b,0))} = ${P.rf.toFixed(3)} (probability).`:"Units: log-odds. Base is the LR intercept; the total is converted to a probability.";
+ const a=[...x],b=[...x];a[4]=0;b[4]=9;const d=(lr(b).p-lr(a).p)*100;$("cshift").textContent=(d>=0?"+":"")+d.toFixed(1)+" percentage points";}
+const sb=D.gshap.reduce((a,b)=>a+b),sa=D.coef.reduce((a,b)=>a+Math.abs(b),0);
+$("brain").innerHTML=ORDER.slice().sort((a,b)=>D.gshap[b]-D.gshap[a]).map(i=>{const l=Math.abs(D.coef[i])/sa*100,s=D.gshap[i]/sb*100;
+ return `<div style="margin:8px 0"><b class="mk" style="font-size:15px">${N[i]}</b><div class="bar"><i style="width:${l}%;background:#5fcf80"></i></div><div class="rng">LR ${l.toFixed(0)}% (${D.coef[i]>=0?"+":""}${D.coef[i].toFixed(2)})</div><div class="bar"><i style="width:${s}%;background:#7cc4ff"></i></div><div class="rng">RF SHAP ${s.toFixed(0)}%</div></div>`}).join("");
+$("cshare").textContent=(D.gshap[4]/sb*100).toFixed(1)+"%";$("ccoef").textContent=(D.coef[4]>=0?"+":"")+D.coef[4].toFixed(3);
+render();
+</script></body></html>
