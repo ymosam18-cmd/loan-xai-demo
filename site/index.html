@@ -1,0 +1,25 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Loan Approval XAI Demo</title>
+<style>
+body{font-family:system-ui,sans-serif;max-width:860px;margin:2rem auto;padding:0 1rem;line-height:1.55;color:#1f2933}
+h1{margin-bottom:.2rem} .sub{color:#52606d;margin-top:0}
+table{border-collapse:collapse;margin:.5rem 0 1rem} td,th{border:1px solid #cbd2d9;padding:.35rem .8rem;text-align:left}
+th{background:#f0f4f8} img{max-width:100%;border:1px solid #e4e7eb;border-radius:6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:1rem}
+.card{background:#f8fafc;border:1px solid #e4e7eb;border-radius:8px;padding:1rem}
+.big{font-size:1.8rem;font-weight:700}
+</style></head><body>
+<h1>Loan Approval XAI Demo</h1>
+<p class="sub">Interpretability (Logistic Regression) vs Explainability (Random Forest + SHAP). Synthetic data, 1500 applicants, CITY_EFFECT = 0.0.</p>
+<div class="grid">
+<div class="card"><div>Logistic Regression accuracy</div><div class="big">0.859</div></div>
+<div class="card"><div>Random Forest accuracy</div><div class="big">0.848</div></div></div>
+<h2>1. Glass-box: Logistic Regression weights</h2><table><tr><th>Feature</th><th>Weight (scaled)</th></tr><tr><td>income_lakhs</td><td>+1.093</td></tr><tr><td>credit_score</td><td>+3.049</td></tr><tr><td>debt_ratio</td><td>-1.349</td></tr><tr><td>late_payments</td><td>-1.092</td></tr><tr><td>city_code</td><td>+0.217</td></tr></table>
+<h2>2. Black-box + SHAP: global importance</h2><table><tr><th>Feature</th><th>Mean |SHAP|</th></tr><tr><td>credit_score</td><td>0.262</td></tr><tr><td>debt_ratio</td><td>0.104</td></tr><tr><td>income_lakhs</td><td>0.072</td></tr><tr><td>late_payments</td><td>0.058</td></tr><tr><td>city_code</td><td>0.017</td></tr></table>
+<img src="shap_summary.png" alt="SHAP summary plot">
+<h2>3. One applicant (#0): predicted approval probability 0.96</h2>
+<div class="grid"><div><table><tr><th>Feature</th><th>Value</th></tr><tr><td>income_lakhs</td><td>5.32</td></tr><tr><td>credit_score</td><td>775.77</td></tr><tr><td>debt_ratio</td><td>0.59</td></tr><tr><td>late_payments</td><td>0.00</td></tr><tr><td>city_code</td><td>6.00</td></tr></table></div><div><table><tr><th>Feature</th><th>SHAP value</th></tr><tr><td>income_lakhs</td><td>-0.014</td></tr><tr><td>credit_score</td><td>+0.594</td></tr><tr><td>debt_ratio</td><td>-0.057</td></tr><tr><td>late_payments</td><td>+0.065</td></tr><tr><td>city_code</td><td>+0.011</td></tr></table></div></div>
+<p>Base value 0.367 + sum of SHAP values +0.598 = 0.965</p>
+<img src="shap_waterfall.png" alt="SHAP waterfall plot">
+</body></html>
